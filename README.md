@@ -146,3 +146,7 @@ The live test leaves out Supabase's sign-up and storage services and its gateway
 ## Licence
 
 MIT
+
+---
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
