@@ -32,6 +32,7 @@ class HttpClient(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.srv.shutdown()
+        cls.srv.server_close()
 
     def test_get_returns_body_and_lowercase_headers(self):
         r = Transport(delay=0).request("GET", self.url + "/x")
