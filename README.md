@@ -98,7 +98,7 @@ Fail the build when a server key ends up in your built site:
 
 ```yaml
 - run: npm run build
-- uses: patkusch/patet@v0.1.0
+- uses: patkusch/patet@v0.1.1
   with:
     path: dist
 ```

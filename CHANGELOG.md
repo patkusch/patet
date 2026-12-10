@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-10)
 
 - A live test runs patet in CI against real Postgres 17 and PostgREST v16.5 with seven planted tables. All seven are reported correctly.
 - An open table whose code asks for every column (`select("*")`) now says to run with `--columns`, instead of looking harmless.
