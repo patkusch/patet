@@ -4,8 +4,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from helpers import ANON, SERVICE, FakeSupabase
+from patet.bundle import Found
 from patet.cli import main
 
 
@@ -57,6 +59,14 @@ class Check(unittest.TestCase):
 
     def test_url_or_project_and_key_required(self):
         self.assertEqual(run(["check"])[0], 2)
+
+    def test_two_projects_in_one_page_asks_which_one(self):
+        two = Found(projects={"a" * 20, "b" * 20})
+        with mock.patch("patet.cli.read_site", return_value=two), mock.patch("patet.cli.probe_tables") as asked:
+            code, _, err = run(["check", "https://app.example", "--i-own-this", "--key", ANON])
+        self.assertEqual(code, 2)
+        self.assertIn("--supabase-url", err)
+        asked.assert_not_called()
 
     def test_bad_key(self):
         self.assertEqual(run(["check", "--supabase-url", "http://x", "--key", "nope"])[0], 2)
