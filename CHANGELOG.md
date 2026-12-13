@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A storage answer that is not a list of files is now reported as an error. It used to be called closed, which patet could not know.
+- The report names every table and bucket it could not check. Before, a failed check could still end with "Nothing open found."
 
 ## 0.1.1 (2026-12-10)
 

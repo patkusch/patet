@@ -56,6 +56,21 @@ class Findings(unittest.TestCase):
         self.assertNotIn(ANON, out)
         self.assertEqual(json.loads(out)["summary"]["high"], 1)
 
+    def test_what_could_not_be_checked_is_named_and_not_called_closed(self):
+        rep = Report(None, "ref", Found(), probed=True, auth=AuthSettings(False, False, False),
+                     tables=[TableResult("a", "blocked"), TableResult("pay", "error", detail="unexpected answer 500")],
+                     buckets=[BucketResult("docs", "error", "unexpected answer 503")])
+        out = to_text(rep)
+        self.assertIn("Could not check: table `pay` (unexpected answer 500), bucket `docs` (unexpected answer 503).", out)
+        self.assertIn("Nothing open found in the rest.", out)
+
+    def test_when_everything_was_checked_it_says_so_plainly(self):
+        rep = Report(None, "ref", Found(), probed=True, auth=AuthSettings(False, False, False),
+                     tables=[TableResult("a", "blocked")])
+        out = to_text(rep)
+        self.assertIn("Nothing open found.", out)
+        self.assertNotIn("Could not check", out)
+
     def test_text_with_fix(self):
         rep = report(tables=[TableResult("profiles", "exposed", 57, ["id", "user_id"])])
         out = to_text(rep, fix=True)

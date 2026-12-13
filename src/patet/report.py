@@ -99,6 +99,13 @@ def analyse(rep: Report) -> list[Finding]:
     return sorted(out, key=lambda f: GRADES.index(f.grade))
 
 
+def not_checked(rep: Report) -> list[str]:
+    """What patet asked about and got no usable answer for. Silence here would read as "closed"."""
+    out = [f"table `{t.name}` ({t.detail})" for t in rep.tables if t.state == "error"]
+    out += [f"bucket `{b.name}` ({b.detail})" for b in rep.buckets if b.state == "error"]
+    return out
+
+
 def to_json(rep: Report) -> str:
     d = {
         "page": rep.page,
@@ -136,8 +143,11 @@ def to_text(rep: Report, fix: bool = False) -> str:
         L += [""]
         for f in rep.findings:
             L += [f"[{f.grade.upper()}] {f.title}", f"  Why: {f.why}", f"  Fix: {f.fix}", ""]
-    else:
-        L += ["", "Nothing open found." if rep.probed else ""]
+    missed = not_checked(rep)
+    if missed:
+        L += ["", f"Could not check: {', '.join(missed)}. Run patet again before you rely on this."]
+    if not rep.findings and rep.probed:
+        L += ["", "Nothing open found in the rest." if missed else "Nothing open found."]
     if fix:
         opened = [t for t in rep.tables if t.state == "exposed"]
         if opened:
