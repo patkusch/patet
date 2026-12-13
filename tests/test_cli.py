@@ -68,6 +68,14 @@ class Check(unittest.TestCase):
         self.assertIn("--supabase-url", err)
         asked.assert_not_called()
 
+    def test_no_browser_key_in_the_page_is_not_a_pass(self):
+        with mock.patch("patet.cli.read_site", return_value=Found()), mock.patch("patet.cli.probe_tables") as asked:
+            code, out, err = run(["check", "https://app.example", "--i-own-this", "--supabase-url", "http://x"])
+        self.assertEqual(code, 2)
+        self.assertIn("no browser key", err)
+        self.assertNotIn("Nothing open found", out)
+        asked.assert_not_called()
+
     def test_bad_key(self):
         self.assertEqual(run(["check", "--supabase-url", "http://x", "--key", "nope"])[0], 2)
 
