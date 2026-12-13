@@ -64,6 +64,12 @@ class Findings(unittest.TestCase):
         self.assertIn("Could not check: table `pay` (unexpected answer 500), bucket `docs` (unexpected answer 503).", out)
         self.assertIn("Nothing open found in the rest.", out)
 
+    def test_unread_sign_up_settings_are_named(self):
+        rep = Report(None, "ref", Found(), probed=True, tables=[TableResult("a", "blocked")])
+        self.assertIn("Could not check: the sign-up settings.", to_text(rep))
+        rep.probed = False  # nothing was asked, so nothing was missed
+        self.assertNotIn("Could not check", to_text(rep))
+
     def test_when_everything_was_checked_it_says_so_plainly(self):
         rep = Report(None, "ref", Found(), probed=True, auth=AuthSettings(False, False, False),
                      tables=[TableResult("a", "blocked")])

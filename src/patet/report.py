@@ -103,6 +103,8 @@ def not_checked(rep: Report) -> list[str]:
     """What patet asked about and got no usable answer for. Silence here would read as "closed"."""
     out = [f"table `{t.name}` ({t.detail})" for t in rep.tables if t.state == "error"]
     out += [f"bucket `{b.name}` ({b.detail})" for b in rep.buckets if b.state == "error"]
+    if rep.probed and rep.auth is None:
+        out.append("the sign-up settings")
     return out
 
 
