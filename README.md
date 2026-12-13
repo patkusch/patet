@@ -110,6 +110,7 @@ Fail the build when a server key ends up in your built site:
 | a table is open | a stranger with your page's key can read that many rows | what is in them. patet never looks |
 | no rows | Supabase handed back zero rows | whether the table is empty or a rule hides every row. Both are fine for strangers |
 | a column holds emails | the column's name looks like it | what it really holds. A column called `notes` full of passport numbers is missed |
+| could not check | Supabase gave no usable answer for the tables, buckets or settings it names, so they may be open or closed | which of the two it is. Run patet again |
 | nothing open | none of the tables it tried were open | tables your code never names. Add `--tables` or `--guess` |
 | a server key is in your code | something shaped like a service role or secret key was found | whether it still works. Rotate it anyway |
 
