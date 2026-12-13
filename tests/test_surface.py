@@ -1,7 +1,7 @@
 import unittest
 
 from helpers import ANON, FakeSupabase
-from patet.http import Transport
+from patet.http import Response, Transport
 from patet.keys import classify
 from patet.surface import probe_bucket, read_auth
 
@@ -26,6 +26,18 @@ class Surface(unittest.TestCase):
             bodies = [h for m, _, h in fake.log if m == "POST"]
         self.assertEqual(states, {"avatars": "listable", "invoices": "closed", "nope": "missing"})
         self.assertEqual(len(bodies), 3)
+
+    def test_an_answer_that_is_not_a_file_list_is_not_called_closed(self):
+        class Says:
+            def __init__(self, body):
+                self.body = body
+
+            def request(self, *a):
+                return Response(200, {}, self.body)
+
+        for body in (b"<html>maintenance</html>", b'{"message":"hello"}'):
+            self.assertEqual(probe_bucket(Says(body), "http://x", KEY, "avatars").state, "error", body)
+        self.assertEqual(probe_bucket(Says(b"[]"), "http://x", KEY, "avatars").state, "closed")
 
 
 if __name__ == "__main__":

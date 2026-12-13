@@ -59,7 +59,9 @@ def probe_bucket(t: Transport, base: str, key: Key, bucket: str) -> BucketResult
             listed = r.json()
         except ValueError:
             listed = None
-        if isinstance(listed, list) and listed:
+        if not isinstance(listed, list):
+            return BucketResult(bucket, "error", "the answer was not a list of files")
+        if listed:
             return BucketResult(bucket, "listable", "a visitor can list its files")
         return BucketResult(bucket, "closed", "no files listed to a visitor")
     if r.status in (401, 403):
