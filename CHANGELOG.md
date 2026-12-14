@@ -6,6 +6,7 @@
 - The report names every table and bucket it could not check. Before, a failed check could still end with "Nothing open found."
 - The report says when it could not read the project's sign-up settings.
 - `--json` has a `not_checked` list with the same names.
+- **Changed:** patet now exits with 2 when it could not check something, so an automated run cannot pass on a check that never happened. It used to exit with 0. Something open still exits with 1.
 
 ## 0.1.1 (2026-12-10)
 

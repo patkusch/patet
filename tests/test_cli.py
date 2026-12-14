@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from helpers import ANON, SERVICE, FakeSupabase
+from helpers import ANON, SERVICE, TABLES, FakeSupabase
 from patet.bundle import Found
 from patet.cli import main
 
@@ -59,6 +59,16 @@ class Check(unittest.TestCase):
 
     def test_url_or_project_and_key_required(self):
         self.assertEqual(run(["check"])[0], 2)
+
+    def test_a_check_that_failed_is_not_a_pass(self):
+        with FakeSupabase() as fake:
+            base = ["check", "--supabase-url", fake.url, "--key", ANON, "--i-own-this", "--delay", "0", "--tables"]
+            with mock.patch.dict(TABLES, {"broken": (500, None, None)}):
+                self.assertEqual(run(base + ["notes"])[0], 0)
+                code, out, _ = run(base + ["notes,broken"])
+                self.assertEqual(code, 2)
+                self.assertIn("Could not check: table `broken`", out)
+                self.assertEqual(run(base + ["profiles,broken", "--columns"])[0], 1)  # something open matters more
 
     def test_two_projects_in_one_page_asks_which_one(self):
         two = Found(projects={"a" * 20, "b" * 20})

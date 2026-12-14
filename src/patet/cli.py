@@ -52,7 +52,9 @@ def _parser() -> argparse.ArgumentParser:
 
 def _emit(rep: Report, as_json: bool, fix: bool = False) -> int:
     print(to_json(rep) if as_json else to_text(rep, fix), end="" if not as_json else "\n")
-    return 1 if rep.failed else 0
+    if rep.failed:
+        return 1
+    return 2 if not_checked(rep) else 0  # a check that did not happen is not a pass
 
 
 def _scan(args) -> int:

@@ -53,7 +53,7 @@ Without `--i-own-this`, patet reads only your public web page and stops before a
 | `--json` | Prints JSON instead of text. |
 | `--delay` | Seconds between requests. Default 0.25. |
 
-patet exits with 1 when it finds anything graded high or critical, 2 when it could not run, and 0 otherwise.
+patet exits with 1 when it finds anything graded high or critical, 2 when it could not run or could not check something, and 0 otherwise. If something is open and something else could not be checked, it exits with 1.
 
 ## What the output looks like
 
