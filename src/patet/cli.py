@@ -13,7 +13,7 @@ from .bundle import FetchError, Found, read_site, scan_paths
 from .http import NetworkError, Transport
 from .keys import classify
 from .probe import COMMON_TABLES, probe_tables
-from .report import Report, analyse, to_json, to_text
+from .report import Report, analyse, not_checked, to_json, to_text
 from .surface import probe_bucket, read_auth
 
 MAX_TABLES = 200

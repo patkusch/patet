@@ -64,6 +64,13 @@ class Findings(unittest.TestCase):
         self.assertIn("Could not check: table `pay` (unexpected answer 500), bucket `docs` (unexpected answer 503).", out)
         self.assertIn("Nothing open found in the rest.", out)
 
+    def test_json_lists_what_could_not_be_checked(self):
+        rep = Report(None, "ref", Found(), probed=True, auth=AuthSettings(False, False, False),
+                     tables=[TableResult("pay", "error", detail="unexpected answer 500")])
+        self.assertEqual(json.loads(to_json(rep))["not_checked"], ["table `pay` (unexpected answer 500)"])
+        rep.tables = []
+        self.assertEqual(json.loads(to_json(rep))["not_checked"], [])
+
     def test_unread_sign_up_settings_are_named(self):
         rep = Report(None, "ref", Found(), probed=True, tables=[TableResult("a", "blocked")])
         self.assertIn("Could not check: the sign-up settings.", to_text(rep))

@@ -119,6 +119,7 @@ def to_json(rep: Report) -> str:
         "auth": asdict(rep.auth) if rep.auth else None,
         "functions": sorted(rep.found.functions),
         "findings": [asdict(f) for f in rep.findings],
+        "not_checked": not_checked(rep),
         "summary": {g: sum(f.grade == g for f in rep.findings) for g in GRADES},
     }
     return json.dumps(d, indent=2)
