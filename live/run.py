@@ -71,6 +71,8 @@ class Gateway(BaseHTTPRequestHandler):
         Gateway.log.append((self.command, self.path))
         if self.headers.get("apikey") not in (ANON, PUBLISHABLE):
             return self._reply(401, {}, b'{"message":"Invalid API key"}')
+        if self.path == "/auth/v1/settings":  # PostgREST has no sign-up service, so play a closed one
+            return self._reply(200, {"Content-Type": "application/json"}, b'{"disable_signup":true,"external":{}}')
         if not self.path.startswith("/rest/v1/"):
             return self._reply(404, {}, b"")
         headers = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "apikey", "content-length")}
