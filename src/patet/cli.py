@@ -94,6 +94,10 @@ def _check(args) -> int:
         if not k:
             print("patet: --key is not a Supabase anon or publishable key", file=sys.stderr)
             return 2
+        if k.is_server_key:
+            print(f"patet: --key is a server key ({k.kind}), which skips every row rule. Keep it secret and "
+                  "give the browser key (anon or publishable) instead", file=sys.stderr)
+            return 2
         found.keys.setdefault(k.value, k)
 
     if args.supabase_url:

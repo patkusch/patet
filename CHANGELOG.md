@@ -7,6 +7,7 @@
 - When the address you gave redirects, for example from `myapp.example` to `www.myapp.example`, patet skipped the scripts because they were on "another site", and so found no tables. It now reads them from where the page ended up.
 - `patet check myapp.example`, without `https://`, ended in a Python error. It now asks for the full address.
 - A name in `--tables` that patet cannot ask for, such as `public.users`, was dropped without a word, so the table looked checked. It is now refused, with the reason.
+- Giving a server key with `--key` by mistake was reported as "A server key is in your website's code", which was not true. patet now says it needs the browser key.
 
 ## 0.2.0 (2026-12-14)
 

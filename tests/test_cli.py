@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from helpers import ANON, SERVICE, TABLES, FakeSupabase
+from helpers import ANON, SECRET, SERVICE, TABLES, FakeSupabase
 from patet.bundle import Found
 from patet.cli import main
 
@@ -139,6 +139,17 @@ class TableNames(unittest.TestCase):
             self.assertIn("public.payroll, user list", err)
             self.assertEqual(fake.log, [])
             self.assertEqual(run(base + [" notes , "])[0], 0)
+
+
+class ServerKeyGiven(unittest.TestCase):
+    def test_a_server_key_is_refused_and_not_blamed_on_the_page(self):
+        for key in (SERVICE, SECRET):
+            with FakeSupabase() as fake:
+                code, out, err = run(["check", "--supabase-url", fake.url, "--key", key, "--i-own-this", "--delay", "0"])
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("--key is a server key", err)
+                self.assertNotIn(key, err)
+                self.assertEqual(fake.log, [])
 
 
 if __name__ == "__main__":
