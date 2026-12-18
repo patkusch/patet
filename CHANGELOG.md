@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `patet scan` passed when the build folder did not exist or held no HTML or JavaScript, so a typo in a build script looked like a clean result. It now says so and exits with 2.
+- A storage bucket with a dash, dot or space in its name, such as `user-uploads`, was left out of the check without a word.
 
 ## 0.2.0 (2026-12-14)
 

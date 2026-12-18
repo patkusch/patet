@@ -59,5 +59,14 @@ class Bundle(unittest.TestCase):
         self.assertIn("profiles", f.tables)
 
 
+class BucketNames(unittest.TestCase):
+    def test_a_bucket_name_may_hold_dashes_dots_spaces_or_start_with_a_digit(self):
+        f = Found()
+        scan_text("""s.storage.from("user-uploads").list(); s.storage.from('2024.files'); s.storage
+            .from(`Team photos`); s.from("notes"); s.storage.from("avatars")""", "app.js", f)
+        self.assertEqual(f.buckets, {"user-uploads", "2024.files", "Team photos", "avatars"})
+        self.assertEqual(set(f.tables), {"notes"})
+
+
 if __name__ == "__main__":
     unittest.main()

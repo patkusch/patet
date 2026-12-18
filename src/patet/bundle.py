@@ -21,6 +21,7 @@ JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8
 NEW_KEY = re.compile(r"\bsb_(?:publishable|secret)_[A-Za-z0-9_-]{16,}")
 _NAME = r"[\"'`]([A-Za-z_][A-Za-z0-9_]{0,62})[\"'`]"
 FROM = re.compile(r"(storage\s*)?\.from\(\s*" + _NAME + r"\s*\)")
+BUCKET = re.compile(r"storage\s*\.from\(\s*[\"'`]([A-Za-z0-9_][A-Za-z0-9_. -]{0,99})[\"'`]\s*\)")  # looser names than a table
 SELECT = re.compile(r"\s*\.select\(\s*[\"'`]([^\"'`]{0,500})[\"'`]")
 RPC = re.compile(r"\.rpc\(\s*" + _NAME)
 CHUNK = re.compile(r"[\"'`]((?:\.{1,2}/|/)?[A-Za-z0-9_][A-Za-z0-9_./-]*\.m?js)[\"'`]")
@@ -72,12 +73,13 @@ def scan_text(text: str, where: str, found: Found) -> None:
             continue
         name = m.group(2)
         if m.group(1):
-            found.buckets.add(name)
-            continue
+            continue  # a bucket, read below
         cols = found.tables.setdefault(name, set())
         s = SELECT.match(text, m.end())
         if s:
             cols.update(_columns(s.group(1)))
+    for m in BUCKET.finditer(text):
+        found.buckets.add(m.group(1))
     for m in RPC.finditer(text):
         found.functions.add(m.group(1))
 
