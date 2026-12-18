@@ -121,5 +121,14 @@ class ScanReadNothing(unittest.TestCase):
         self.assertIn("found no HTML or JavaScript", err)
 
 
+class Addresses(unittest.TestCase):
+    def test_an_address_without_https_or_a_site_is_refused_with_an_example(self):
+        for url in ("myapp.example", "file:///etc/hosts", "https://", "https://my app.example"):
+            for argv in (["check", url], ["check", "--supabase-url", url, "--key", ANON, "--i-own-this", "--tables", "notes"]):
+                code, out, err = run(argv)
+                self.assertEqual((code, out), (2, ""), argv)
+                self.assertIn("is not a web address", err)
+
+
 if __name__ == "__main__":
     unittest.main()

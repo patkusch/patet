@@ -5,6 +5,7 @@
 - `patet scan` passed when the build folder did not exist or held no HTML or JavaScript, so a typo in a build script looked like a clean result. It now says so and exits with 2.
 - A storage bucket with a dash, dot or space in its name, such as `user-uploads`, was left out of the check without a word.
 - When the address you gave redirects, for example from `myapp.example` to `www.myapp.example`, patet skipped the scripts because they were on "another site", and so found no tables. It now reads them from where the page ended up.
+- `patet check myapp.example`, without `https://`, ended in a Python error. It now asks for the full address.
 
 ## 0.2.0 (2026-12-14)
 

@@ -18,6 +18,7 @@ from .report import Report, analyse, not_checked, to_json, to_text
 from .surface import probe_bucket, read_auth
 
 MAX_TABLES = 200
+_ADDRESS = re.compile(r"https?://[^\s/?#]+[^\s]*$", re.I)
 _TABLE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 
 GATE = """patet stopped before asking Supabase anything.
@@ -76,6 +77,10 @@ def _check(args) -> int:
     if not args.url and not (args.supabase_url and args.key):
         print("patet: give your app's URL, or both --supabase-url and --key", file=sys.stderr)
         return 2
+    for url in (args.url, args.supabase_url):
+        if url and not _ADDRESS.match(url):
+            print(f"patet: {url} is not a web address; write it in full, like https://myapp.example", file=sys.stderr)
+            return 2
     t = Transport(delay=args.delay)
     found = read_site(t, args.url) if args.url else Found()
     if args.key:
