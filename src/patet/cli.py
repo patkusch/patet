@@ -81,6 +81,12 @@ def _check(args) -> int:
         if url and not _ADDRESS.match(url):
             print(f"patet: {url} is not a web address; write it in full, like https://myapp.example", file=sys.stderr)
             return 2
+    extra = [n.strip() for n in (args.tables or "").split(",") if n.strip()]
+    bad = [n for n in extra if not _TABLE.match(n)]
+    if bad:
+        print(f"patet: --tables: not a table name: {', '.join(bad)}. "
+              "Use letters, digits and _, and leave out the schema (`public.`)", file=sys.stderr)
+        return 2
     t = Transport(delay=args.delay)
     found = read_site(t, args.url) if args.url else Found()
     if args.key:
@@ -113,8 +119,7 @@ def _check(args) -> int:
         return code or (0 if not args.owner else 2)
 
     names = list(found.tables)
-    if args.tables:
-        names += [n.strip() for n in args.tables.split(",") if n.strip()]
+    names += extra
     if args.guess:
         names += list(COMMON_TABLES)
     names = list(dict.fromkeys(n for n in names if _TABLE.match(n)))[:MAX_TABLES]

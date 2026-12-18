@@ -130,5 +130,16 @@ class Addresses(unittest.TestCase):
                 self.assertIn("is not a web address", err)
 
 
+class TableNames(unittest.TestCase):
+    def test_a_name_patet_cannot_ask_for_is_refused_not_dropped(self):
+        with FakeSupabase() as fake:
+            base = ["check", "--supabase-url", fake.url, "--key", ANON, "--i-own-this", "--delay", "0", "--tables"]
+            code, out, err = run(base + ["notes,public.payroll,user list"])
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("public.payroll, user list", err)
+            self.assertEqual(fake.log, [])
+            self.assertEqual(run(base + [" notes , "])[0], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
