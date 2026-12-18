@@ -104,5 +104,22 @@ class Scan(unittest.TestCase):
         self.assertEqual(json.loads(out)["summary"]["critical"], 1)
 
 
+class ScanReadNothing(unittest.TestCase):
+    def test_a_folder_that_does_not_exist_is_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "index.js").write_text("1")
+            for argv in (["scan", d + "/dits"], ["scan", d, d + "/dits"]):
+                code, out, err = run(argv)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("dits: no such file or folder", err)
+
+    def test_a_folder_with_no_pages_or_scripts_is_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "readme.txt").write_text("hello")
+            code, out, err = run(["scan", d])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("found no HTML or JavaScript", err)
+
+
 if __name__ == "__main__":
     unittest.main()

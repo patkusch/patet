@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from pathlib import Path
 
 from . import __version__
 from .bundle import FetchError, Found, read_site, scan_paths
@@ -58,7 +59,14 @@ def _emit(rep: Report, as_json: bool, fix: bool = False) -> int:
 
 
 def _scan(args) -> int:
+    for p in args.paths:
+        if not Path(p).exists():
+            print(f"patet: {p}: no such file or folder", file=sys.stderr)
+            return 2
     found = scan_paths(args.paths)
+    if not found.files:
+        print(f"patet: found no HTML or JavaScript to read in {', '.join(args.paths)}", file=sys.stderr)
+        return 2
     rep = Report(None, ", ".join(sorted(found.projects)) or None, found)
     rep.findings = analyse(rep)
     return _emit(rep, args.json)

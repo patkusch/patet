@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `patet scan` passed when the build folder did not exist or held no HTML or JavaScript, so a typo in a build script looked like a clean result. It now says so and exits with 2.
+
 ## 0.2.0 (2026-12-14)
 
 - A storage answer that is not a list of files is now reported as an error. It used to be called closed, which patet could not know.
