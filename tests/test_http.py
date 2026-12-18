@@ -11,6 +11,11 @@ class _H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        if self.path == "/old":
+            self.send_response(302)
+            self.send_header("Location", "/new")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
         code = 404 if self.path == "/missing" else 200
         body = b'{"ok": true}'
         self.send_response(code)
@@ -37,6 +42,9 @@ class HttpClient(unittest.TestCase):
     def test_get_returns_body_and_lowercase_headers(self):
         r = Transport(delay=0).request("GET", self.url + "/x")
         self.assertEqual((r.status, r.json(), r.headers["content-range"]), (200, {"ok": True}, "0-0/3"))
+
+    def test_the_answer_says_where_a_redirect_led(self):
+        self.assertEqual(Transport(delay=0).request("GET", self.url + "/old").url, self.url + "/new")
 
     def test_error_status_is_returned_not_raised(self):
         self.assertEqual(Transport(delay=0).request("GET", self.url + "/missing").status, 404)

@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 from helpers import ANON, PUBLISHABLE, REF, SERVICE, USER_SESSION
-from patet.bundle import Found, scan_paths, scan_text
+from patet.bundle import Found, read_site, scan_paths, scan_text
+from patet.http import Response
 
 APP = f"""
 const s=createClient("https://{REF}.supabase.co","{ANON}");
@@ -66,6 +67,20 @@ class BucketNames(unittest.TestCase):
             .from(`Team photos`); s.from("notes"); s.storage.from("avatars")""", "app.js", f)
         self.assertEqual(f.buckets, {"user-uploads", "2024.files", "Team photos", "avatars"})
         self.assertEqual(set(f.tables), {"notes"})
+
+
+class Redirects(unittest.TestCase):
+    def test_scripts_are_read_from_the_address_the_page_ends_up_at(self):
+        pages = {"https://app.example/": Response(200, {}, b'<script src="https://www.app.example/a.js"></script><script src="/b.js"></script>',
+                                                  url="https://www.app.example/"),
+                 "https://www.app.example/a.js": Response(200, {}, b's.from("orders")'),
+                 "https://www.app.example/b.js": Response(200, {}, b's.from("notes")')}
+
+        class Fake:
+            def request(self, method, url):
+                return pages.get(url, Response(404))
+
+        self.assertEqual(set(read_site(Fake(), "https://app.example/").tables), {"orders", "notes"})
 
 
 if __name__ == "__main__":

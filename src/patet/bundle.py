@@ -104,6 +104,7 @@ def read_site(transport: Transport, page_url: str) -> Found:
     r = transport.request("GET", page_url)
     if r.status >= 400:
         raise FetchError(f"{page_url} answered {r.status}")
+    page_url = r.url or page_url  # myapp.example often sends you on to www.myapp.example
     html = r.text()
     scan_text(html, page_url, found)
     parser = _Scripts()

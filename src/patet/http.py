@@ -22,6 +22,7 @@ class Response:
     status: int
     headers: dict[str, str] = field(default_factory=dict)
     body: bytes = b""
+    url: str = ""  # where the answer came from, after any redirect
 
     def text(self) -> str:
         return self.body.decode("utf-8", "replace")
@@ -54,7 +55,7 @@ class Transport:
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 body = b"" if method == "HEAD" else r.read(self.max_bytes)
-                return Response(r.status, _lower(r.headers), body)
+                return Response(r.status, _lower(r.headers), body, r.geturl())
         except urllib.error.HTTPError as e:
             with e:
                 body = b"" if method == "HEAD" else e.read(self.max_bytes)
